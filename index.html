@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Series</title>
+
+<!-- Esto hace que, al añadirla a pantalla de inicio, se abra a pantalla completa sin la barra de Safari -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Series" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23141412'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%23E8A33D' stroke-width='6'/%3E%3Ctext x='50' y='60' font-family='sans-serif' font-weight='700' font-size='30' fill='%23E8A33D' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  html, body { background: #141412; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: #F2EEE4;
+    min-height: 100vh;
+    padding-bottom: 40px;
+    padding-top: env(safe-area-inset-top);
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input:focus, button:focus-visible { outline: 2px solid #E8A33D; outline-offset: 2px; }
+
+  header {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid #262420;
+    position: sticky;
+    top: 0;
+    background: #141412;
+    z-index: 10;
+  }
+  .header-row { display: flex; align-items: baseline; justify-content: space-between; }
+  h1 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #F2EEE4;
+  }
+  #dateLabel { margin-top: 4px; color: #8A8578; font-size: 14px; }
+  #resetBtn {
+    background: none; border: none; color: #8A8578;
+    display: flex; align-items: center; gap: 4px; font-size: 13px; padding: 6px;
+  }
+
+  .tally-row { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+  .plate {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2A2823, #1B1A16);
+    border: 3px solid #3A3730;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5), inset 0 -1px 2px rgba(255,255,255,0.04);
+    flex-shrink: 0;
+  }
+  .plate span { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 24px; color: #E8A33D; }
+  #totalMeta { font-size: 13px; color: #8A8578; }
+
+  .add-row { padding: 20px 20px 8px; display: flex; gap: 8px; }
+  #newName {
+    flex: 1; background: #1F1D18; border: 1px solid #302D26; border-radius: 10px;
+    padding: 14px; color: #F2EEE4; font-size: 15px;
+  }
+  #addBtn {
+    background: #E8A33D; border: none; border-radius: 10px; width: 50px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  #list { padding: 12px 20px 0; display: flex; flex-direction: column; gap: 10px; }
+  .empty { text-align: center; padding: 48px 20px; color: #5C594E; font-size: 14px; }
+
+  .card { background: #1B1A16; border: 1px solid #262420; border-radius: 12px; padding: 14px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card-name { font-size: 16px; font-weight: 600; text-transform: capitalize; }
+  .del-btn { background: none; border: none; color: #5C594E; padding: 2px; }
+
+  .plates-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; min-height: 14px; }
+  .mini-plate { width: 10px; height: 14px; border-radius: 2px; background: #E8A33D; }
+
+  .controls { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+  .round-btn {
+    width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  }
+  .minus-btn { border: 1px solid #302D26; background: #141412; color: #F2EEE4; }
+  .minus-btn:disabled { color: #3A3730; cursor: default; }
+  .plus-btn { border: none; background: #E8A33D; color: #141412; }
+  .count { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 26px; min-width: 36px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <h1>Series de hoy</h1>
+    <button id="resetBtn">↺ Reiniciar</button>
+  </div>
+  <div id="dateLabel"></div>
+  <div class="tally-row">
+    <div class="plate"><span id="totalCount">0</span></div>
+    <div id="totalMeta"></div>
+  </div>
+</header>
+
+<div class="add-row">
+  <input id="newName" placeholder="Añadir ejercicio (ej. sentadilla)" />
+  <button id="addBtn">+</button>
+</div>
+
+<div id="list"></div>
+
+<script>
+  function todayKey() {
+    const d = new Date();
+    return 'workout:' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function todayLabel() {
+    const d = new Date();
+    let s = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  const KEY = todayKey();
+  let exercises = [];
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) exercises = JSON.parse(raw);
+  } catch (e) {}
+
+  document.getElementById('dateLabel').textContent = todayLabel();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(exercises)); } catch (e) {}
+  }
+
+  function render() {
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+    const total = exercises.reduce((s, e) => s + e.sets, 0);
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('totalMeta').textContent =
+      (total === 1 ? 'serie total' : 'series totales') + ' · ' + exercises.length +
+      (exercises.length === 1 ? ' ejercicio' : ' ejercicios');
+
+    if (exercises.length === 0) {
+      list.innerHTML = '<div class="empty">Todavía no has añadido ejercicios.<br>Escribe uno arriba para empezar.</div>';
+      return;
+    }
+
+    exercises.forEach(ex => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const plates = Array.from({length: ex.sets}).map((_, i) =>
+        `<div class="mini-plate" style="opacity:${0.55 + Math.min(i*0.03,0.45)}"></div>`
+      ).join('');
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="card-name">${ex.name}</div>
+          <button class="del-btn" data-id="${ex.id}" data-action="del">✕</button>
+        </div>
+        <div class="plates-row">${plates}</div>
+        <div class="controls">
+          <button class="round-btn minus-btn" data-id="${ex.id}" data-action="minus" ${ex.sets===0?'disabled':''}>−</button>
+          <div class="count">${ex.sets}</div>
+          <button class="round-btn plus-btn" data-id="${ex.id}" data-action="plus">+</button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  document.getElementById('list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+    const ex = exercises.find(x => x.id === id);
+    if (!ex) return;
+    if (action === 'plus') ex.sets += 1;
+    if (action === 'minus') ex.sets = Math.max(0, ex.sets - 1);
+    if (action === 'del') exercises = exercises.filter(x => x.id !== id);
+    save();
+    render();
+  });
+
+  document.getElementById('addBtn').addEventListener('click', addExercise);
+  document.getElementById('newName').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addExercise();
+  });
+  function addExercise() {
+    const input = document.getElementById('newName');
+    const name = input.value.trim();
+    if (!name) return;
+    exercises.push({ id: Date.now().toString(), name, sets: 0 });
+    input.value = '';
+    save();
+    render();
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    exercises = [];
+    save();
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
